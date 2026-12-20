@@ -745,6 +745,36 @@ function initializeRating() {
     `<button type="button" class="rating-star ${rating <= selectedRating ? "selected" : ""}" data-rating="${rating}" aria-label="${rating} estrellas" aria-checked="${rating === selectedRating}" role="radio">★</button>`).join("");
 }
 
+function applyTheme(theme, persist) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  $("#themeToggle").textContent = isDark ? "☀" : "☾";
+  $("#themeToggle").setAttribute("aria-label", isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+  $("#themeToggle").setAttribute("aria-pressed", String(isDark));
+  if (!persist) return;
+  try {
+    localStorage.setItem("barberiaBlessedTheme", isDark ? "dark" : "light");
+  } catch (error) {
+    console.error("No se pudo guardar la preferencia del tema.", error);
+    showToast("El tema cambió, pero no se pudo guardar la preferencia.");
+  }
+}
+
+function initializeTheme() {
+  let theme = "light";
+  try {
+    const savedTheme = localStorage.getItem("barberiaBlessedTheme");
+    if (savedTheme === "light" || savedTheme === "dark") theme = savedTheme;
+  } catch (error) {
+    console.error("No se pudo leer la preferencia del tema.", error);
+  }
+  applyTheme(theme, false);
+  $("#themeToggle").addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(nextTheme, true);
+  });
+}
+
 async function loadBackendConfiguration() {
   let url = window.LEBU_SUPABASE_URL || "";
   let anonKey = window.LEBU_SUPABASE_ANON_KEY || "";
@@ -858,4 +888,5 @@ renderBarbers();
 renderReviews();
 initializeRating();
 setDateMinimum();
+initializeTheme();
 initializeBackend();
