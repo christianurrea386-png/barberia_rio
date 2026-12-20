@@ -1,6 +1,6 @@
-# Barbería Lebu Rio
+# Barbería Blessed
 
-Sitio de reservas para Barbería Lebu Rio. La app usa Supabase para autenticación, agenda compartida, perfiles, publicaciones y el panel del jefe.
+Sitio de reservas para Barbería Blessed. La app usa Supabase para autenticación, agenda compartida, perfiles, publicaciones y el panel del jefe.
 
 ## Conectar Supabase y Vercel
 
