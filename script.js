@@ -417,8 +417,16 @@ async function renderOwnerDashboard() {
   const userOptions = assignableUsers.map((user) => `<option value="${user.id}">${escapeHTML(user.name)} · ${escapeHTML(user.email)}${user.role === "barber" ? " · barbero" : ""}</option>`).join("");
   const barberRows = state.barbers.map((barber) => {
     const assigned = users.find((user) => user.id === barber.user_id);
-    return `<article class="manager-barber-row"><div><strong>${escapeHTML(barber.name)}</strong><span>${escapeHTML(barber.specialty)} · ${assigned ? escapeHTML(assigned.email) : "Sin cuenta asignada"} · ${barber.active ? "Activo" : "Inactivo"}</span></div>
-      ${barber.active ? `<button class="button button-quiet button-small" data-remove-barber="${escapeHTML(barber.id)}">Retirar barbero</button>` : ""}</article>`;
+    return `<form class="manager-barber-row barber-edit-form" data-edit-barber="${escapeHTML(barber.id)}">
+      <div class="barber-edit-fields">
+        <label>Nombre<input name="name" value="${escapeHTML(barber.name)}" maxlength="60" required></label>
+        <label>Especialidad<input name="specialty" value="${escapeHTML(barber.specialty)}" maxlength="100"></label>
+        <span>${assigned ? escapeHTML(assigned.email) : "Sin cuenta asignada"} · ${barber.active ? "Activo" : "Inactivo"}</span>
+      </div>
+      <div class="manager-barber-actions"><button class="button button-dark button-small" type="submit">Guardar cambios</button>
+        ${barber.active ? `<button class="button button-quiet button-small" type="button" data-remove-barber="${escapeHTML(barber.id)}">Retirar</button>` : ""}
+      </div>
+    </form>`;
   }).join("");
   const recent = state.appointments.slice(0, 8);
   $("#ownerDashboard").innerHTML = `
@@ -728,6 +736,27 @@ async function handleAssignBarber(event) {
   }
 }
 
+async function handleBarberProfileUpdate(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const barberId = form.dataset.editBarber;
+  const formData = new FormData(form);
+  const name = String(formData.get("name") || "").trim();
+  const specialty = String(formData.get("specialty") || "").trim();
+  if (name.length < 2) {
+    showToast("El nombre del barbero debe tener al menos 2 caracteres.");
+    return;
+  }
+  try {
+    unwrap(await db.from("barbers").update({ name, specialty }).eq("id", barberId));
+    await loadPublicData();
+    await renderDashboard();
+    showToast("Perfil del barbero actualizado.");
+  } catch (error) {
+    showError("No se pudo actualizar el perfil. Verifica los permisos de Supabase.", error);
+  }
+}
+
 async function handleRemoveBarber(barberId) {
   if (!window.confirm("¿Retirar este barbero? Su perfil dejará de aceptar reservas, pero el historial se conservará.")) return;
   try {
@@ -878,6 +907,7 @@ document.addEventListener("change", (event) => {
 document.addEventListener("submit", (event) => {
   if (event.target.id === "postForm") handlePostSubmit(event);
   if (event.target.id === "assignBarberForm") handleAssignBarber(event);
+  if (event.target.matches("[data-edit-barber]")) handleBarberProfileUpdate(event);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !$("#authModal").classList.contains("hidden")) closeAuth();

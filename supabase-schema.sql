@@ -578,6 +578,7 @@ create policy "Barbers or owner remove posts" on public.barber_posts
 
 grant usage on schema public to anon, authenticated;
 grant select on public.services, public.barbers, public.schedules, public.barber_shifts, public.reviews, public.barber_posts to anon, authenticated;
+grant update on public.barbers to authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update on public.appointments to authenticated;
 grant insert, delete on public.barber_posts to authenticated;

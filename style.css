@@ -329,6 +329,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .manager-barber-row > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .manager-barber-row strong { font-size: 10px; }
 .manager-barber-row span { color: #85837a; font-size: 9px; overflow-wrap: anywhere; }
+.barber-edit-fields { flex: 1; display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px !important; }
+.barber-edit-fields label { color: #77766f; font-size: 9px; }
+.barber-edit-fields input { display: block; min-height: 36px; margin-top: 4px; }
+.barber-edit-fields > span { grid-column: 1 / -1; }
+.manager-barber-row > .manager-barber-actions { display: flex; flex: 0 0 auto; flex-direction: row; align-items: center; gap: 6px; }
 .button:disabled { cursor: not-allowed; opacity: .58; transform: none; }
 
 @media (max-width: 900px) {
@@ -343,6 +348,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
   .post-form-bottom { flex-wrap: wrap; }
   .post-form-bottom .photo-name { min-width: 100px; }
   .manager-barber-row { align-items: flex-start; }
+  .barber-edit-form { flex-wrap: wrap; }
+  .barber-edit-form .barber-edit-fields { width: 100%; }
+  .manager-barber-actions { width: 100%; justify-content: flex-end; }
   .manager-barber-row .button { flex-shrink: 0; }
 }
 
@@ -389,6 +397,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 :root[data-theme="dark"] .appointment-info span,
 :root[data-theme="dark"] .schedule-editor p,
 :root[data-theme="dark"] .schedule-editor label,
+:root[data-theme="dark"] .barber-edit-fields label,
 :root[data-theme="dark"] .manager-help,
 :root[data-theme="dark"] .manager-barber-row span,
 :root[data-theme="dark"] .owner-summary article span,

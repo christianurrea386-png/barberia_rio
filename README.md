@@ -29,7 +29,14 @@ Sitio de reservas para Barbería Blessed. La app usa Supabase para autenticació
 - **Jefe:** administra las cuentas y perfiles de barbero y consulta ingresos de trabajos completados y reservas por cobrar.
 - **Barbero:** confirma reservas, cambia horas, marca trabajos realizados, actualiza su horario semanal, cierra la jornada del día y publica fotos/videos en su perfil.
 - **Cliente:** crea una cuenta, reserva una hora y consulta o cancela sus reservas.
+- El jefe puede cambiar el nombre y la especialidad de cada perfil de barbero.
 - Las publicaciones de barberos aceptan JPG, PNG, WebP, GIF, MP4 y WebM, hasta 50 MB por archivo.
 - El balance muestra ingresos brutos de servicios marcados como realizados; no procesa pagos ni descuenta gastos.
 
 La base de datos aplica Row Level Security para que los permisos no dependan solo de la interfaz. Las fotos y videos se sirven públicamente para mostrarlos en los perfiles.
+
+Si tu proyecto Supabase ya tenía el esquema aplicado, ejecuta una vez este permiso para habilitar la edición de perfiles (RLS sigue limitándolo al jefe):
+
+```sql
+grant update on public.barbers to authenticated;
+```
