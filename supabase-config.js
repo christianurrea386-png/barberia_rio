@@ -1,0 +1,2 @@
+window.LEBU_SUPABASE_URL = "";
+window.LEBU_SUPABASE_ANON_KEY = "";

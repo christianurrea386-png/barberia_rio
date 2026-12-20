@@ -68,6 +68,7 @@
           <p>Elige a quien entiende tu estilo. Ellos se encargan del resto.</p>
         </div>
         <div class="barber-grid" id="barberGrid"></div>
+        <div class="barber-profiles" id="barberProfiles"></div>
       </div>
     </section>
 
@@ -126,6 +127,7 @@
         <div class="profile-card" id="profileCard"></div>
         <div id="clientDashboard" class="hidden"></div>
         <div id="barberDashboard" class="hidden"></div>
+        <div id="ownerDashboard" class="hidden"></div>
       </div>
     </section>
   </main>
@@ -145,18 +147,18 @@
       <form id="authForm">
         <div id="registerFields" class="hidden">
           <label for="authName">Tu nombre</label><input id="authName" type="text" autocomplete="name" maxlength="60" placeholder="Ej. Tomás Pérez">
-          <label for="authRole">Tipo de cuenta</label><select id="authRole"><option value="client">Cliente</option><option value="barber">Barbero</option></select>
-          <div id="barberChoiceWrap" class="hidden"><label for="authBarber">Tu perfil de barbero</label><select id="authBarber"></select></div>
         </div>
         <label for="authEmail">Correo electrónico</label><input id="authEmail" type="email" autocomplete="email" required placeholder="tu@correo.com">
-        <label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" minlength="4" required placeholder="Mínimo 4 caracteres">
+        <label for="authPassword">Contraseña</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Mínimo 8 caracteres">
         <button class="button button-gold button-block" id="authSubmit" type="submit">Ingresar <span aria-hidden="true">↗</span></button>
         <p class="auth-error" id="authError" role="alert"></p>
       </form>
-      <p class="auth-notice">Prototipo local: tus datos se guardan en este dispositivo.</p>
+      <p class="auth-notice" id="authNotice">Crea tu cuenta de cliente. El jefe asigna los perfiles de barbero.</p>
     </div>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

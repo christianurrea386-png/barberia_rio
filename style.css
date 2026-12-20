@@ -294,3 +294,53 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
   .site-footer p { font-size: 12px; }
   .auth-modal { padding: 30px 22px; }
 }
+
+.barber-photo img { width: 100%; height: 100%; object-fit: cover; }
+.barber-profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 40px; }
+.barber-profile-card { min-width: 0; padding: 18px; border: 1px solid #3a3b34; background: #1d1e1a; }
+.barber-profile-heading { display: flex; align-items: center; gap: 11px; margin-bottom: 15px; }
+.barber-profile-heading > img, .barber-profile-heading > .avatar { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; object-fit: cover; }
+.barber-profile-heading h3 { margin: 0 0 4px; font: 600 16px var(--serif); }
+.barber-profile-heading p { margin: 0; color: #aaa99f; font-size: 9px; }
+.barber-profile-heading .button { margin-left: auto; color: #fff; border-color: #515148; }
+.work-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.work-post { min-width: 0; margin: 0; background: #292a24; }
+.work-post img, .work-post video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #111210; }
+.work-post p { margin: 0; padding: 7px; color: #d3d0c7; font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
+.work-gallery > .empty-state { grid-column: 1 / -1; margin: 0; padding: 18px; border-color: #515148; color: #aaa99f; }
+.post-form, .owner-management, .owner-appointments { margin-bottom: 27px; padding: 19px; border: 1px solid var(--line); background: #fffefa; }
+.post-form h3 { margin: 0 0 5px; font: 700 19px var(--serif); }
+.post-form > div:first-child p, .manager-help { margin: 0 0 14px; color: #85837a; font-size: 10px; line-height: 1.6; }
+.post-form textarea { min-height: 65px; padding: 11px; resize: vertical; }
+.post-form-bottom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.post-form-bottom .photo-name { flex: 1; }
+.owner-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.owner-summary article { min-width: 0; padding: 19px; border: 1px solid var(--line); background: #fffefa; }
+.owner-summary article > * { display: block; }
+.owner-summary article span { color: #77766f; font-size: 10px; }
+.owner-summary article strong { margin: 10px 0 5px; font: 700 27px var(--serif); }
+.owner-summary article small { color: #929087; font-size: 9px; }
+.assign-barber-form { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 10px; margin-bottom: 15px; }
+.assign-barber-form label { color: #77766f; font-size: 9px; }
+.assign-barber-form input, .assign-barber-form select { display: block; margin-top: 5px; }
+.manager-barber-list { display: grid; gap: 7px; }
+.manager-barber-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 13px; border: 1px solid var(--line); }
+.manager-barber-row > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.manager-barber-row strong { font-size: 10px; }
+.manager-barber-row span { color: #85837a; font-size: 9px; overflow-wrap: anywhere; }
+.button:disabled { cursor: not-allowed; opacity: .58; transform: none; }
+
+@media (max-width: 900px) {
+  .assign-barber-form { grid-template-columns: 1fr 1fr; }
+  .owner-summary article { padding: 15px; }
+}
+
+@media (max-width: 680px) {
+  .barber-profiles { grid-template-columns: 1fr; margin-top: 28px; }
+  .owner-summary { grid-template-columns: 1fr; }
+  .assign-barber-form { grid-template-columns: 1fr; }
+  .post-form-bottom { flex-wrap: wrap; }
+  .post-form-bottom .photo-name { min-width: 100px; }
+  .manager-barber-row { align-items: flex-start; }
+  .manager-barber-row .button { flex-shrink: 0; }
+}
