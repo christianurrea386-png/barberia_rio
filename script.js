@@ -748,7 +748,18 @@ async function handleBarberProfileUpdate(event) {
     return;
   }
   try {
-    unwrap(await db.from("barbers").update({ name, specialty }).eq("id", barberId));
+    const result = await db.from("barbers")
+      .update({ name, specialty })
+      .eq("id", barberId)
+      .select("id")
+      .single();
+    if (result.error && result.error.code === "42501") {
+      throw new Error("Supabase denegó el cambio. Ejecuta: grant update on public.barbers to authenticated;");
+    }
+    if (result.error && result.error.code === "PGRST116") {
+      throw new Error("No se actualizó ningún perfil. Verifica que tu cuenta tenga rol de jefe y permisos en Supabase.");
+    }
+    unwrap(result);
     await loadPublicData();
     await renderDashboard();
     showToast("Perfil del barbero actualizado.");
