@@ -24,6 +24,15 @@ Sitio de reservas para Barbería Blessed. La app usa Supabase para autenticació
 
    Cierra e inicia sesión para que aparezca el panel del jefe. Las cuentas nuevas siempre se crean como clientes; desde ese panel se asignan perfiles de barbero y se retira al equipo.
 
+### Activar "Continuar con Google"
+
+1. En Supabase, ve a **Authentication → Sign In / Providers → Google** y habilita Google.
+2. En Google Cloud Console, crea un cliente OAuth de tipo **Web application**. En **Authorized redirect URIs**, agrega la URL de callback que muestra Supabase para el proyecto, con este formato: `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Copia el **Client ID** y **Client Secret** de Google en la configuración del proveedor Google en Supabase y guarda.
+4. En Supabase **Authentication → URL Configuration → Redirect URLs**, agrega el dominio de Vercel (por ejemplo, `https://tu-sitio.vercel.app/`). Agrega también la URL local si vas a probar en desarrollo.
+
+El botón usa el dominio actual como destino al volver de Google. Las cuentas creadas así empiezan como clientes; no pongas el Client Secret de Google en Vercel ni en el código del navegador.
+
 ## Funciones y permisos
 
 - **Jefe:** agrega perfiles nuevos escribiendo un nombre y especialidad, los edita, asigna cuentas y consulta ingresos de trabajos completados y reservas por cobrar.

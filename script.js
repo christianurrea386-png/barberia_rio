@@ -589,6 +589,27 @@ async function handleAuthSubmit(event) {
   }
 }
 
+async function handleGoogleAuth() {
+  const error = $("#authError");
+  const button = $("#googleAuthButton");
+  error.textContent = "";
+  if (!db) {
+    error.textContent = "Falta conectar Supabase. Sigue la guía de configuración del proyecto.";
+    return;
+  }
+  button.disabled = true;
+  try {
+    unwrap(await db.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/` }
+    }));
+  } catch (authError) {
+    console.error("No se pudo iniciar sesión con Google.", authError);
+    error.textContent = authError.message || "No se pudo iniciar sesión con Google. Intenta nuevamente.";
+    button.disabled = false;
+  }
+}
+
 async function handleBookingSubmit(event) {
   event.preventDefault();
   if (!db) {
@@ -1096,6 +1117,7 @@ document.addEventListener("click", (event) => {
 });
 
 $("#authForm").addEventListener("submit", handleAuthSubmit);
+$("#googleAuthButton").addEventListener("click", handleGoogleAuth);
 $("#bookingForm").addEventListener("submit", handleBookingSubmit);
 $("#reviewForm").addEventListener("submit", handleReviewSubmit);
 $("#bookingBarber").addEventListener("change", () => fillTimeOptions().catch((error) => showError("No se pudieron consultar las horas.", error)));
