@@ -229,6 +229,30 @@ begin
 end;
 $$;
 
+create or replace function public.create_barber_profile(p_name text, p_specialty text default null)
+returns text
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  new_barber_id text;
+begin
+  if not public.is_owner() then
+    raise exception 'Solo el jefe puede agregar perfiles de barbero.';
+  end if;
+  if char_length(trim(coalesce(p_name, ''))) < 2 then
+    raise exception 'El nombre del barbero debe tener al menos 2 caracteres.';
+  end if;
+
+  new_barber_id := 'barber-' || replace(gen_random_uuid()::text, '-', '');
+  insert into public.barbers (id, name, specialty)
+  values (new_barber_id, trim(p_name), coalesce(nullif(trim(p_specialty), ''), 'Barbero'));
+  insert into public.schedules (barber_id) values (new_barber_id);
+  return new_barber_id;
+end;
+$$;
+
 create or replace function public.remove_barber(p_barber_id text)
 returns void
 language plpgsql
@@ -587,8 +611,10 @@ grant insert, update on public.barber_shifts to authenticated;
 grant update on public.schedules to authenticated;
 grant execute on function public.get_available_slots(text, date, integer) to anon, authenticated;
 revoke all on function public.assign_barber(uuid, text, text) from public, anon;
+revoke all on function public.create_barber_profile(text, text) from public, anon;
 revoke all on function public.remove_barber(text) from public, anon;
 grant execute on function public.assign_barber(uuid, text, text) to authenticated;
+grant execute on function public.create_barber_profile(text, text) to authenticated;
 grant execute on function public.remove_barber(text) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

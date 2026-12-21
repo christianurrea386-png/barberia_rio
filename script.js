@@ -437,7 +437,12 @@ async function renderOwnerDashboard() {
     </div>
     <div class="owner-management">
       <div class="dashboard-title-row"><h3>Equipo de barberos</h3></div>
-      <p class="manager-help">Para dar acceso a un barbero, primero debe crear una cuenta. Luego asígnala aquí. Retirar a alguien desactiva su perfil y conserva el historial.</p>
+      <p class="manager-help">Agrega perfiles con nombre sin ocupar los existentes. Si el barbero necesita gestionar su agenda, asígnale su cuenta después. Retirar a alguien conserva su historial.</p>
+      <form class="assign-barber-form new-barber-form" id="createBarberForm">
+        <label>Nombre del nuevo barbero<input id="newBarberName" maxlength="60" required placeholder="Ej. Martín Pérez"></label>
+        <label>Especialidad<input id="newBarberSpecialty" maxlength="100" placeholder="Ej. Fade y cortes clásicos"></label>
+        <button class="button button-gold button-small" type="submit">＋ Agregar perfil</button>
+      </form>
       <form class="assign-barber-form" id="assignBarberForm">
         <label>Cuenta<select id="assignBarberUser" required><option value="">Elige una cuenta</option>${userOptions}</select></label>
         <label>Perfil<select id="assignBarberProfile" required><option value="">Elige un perfil</option>${barberOptions}</select></label>
@@ -736,6 +741,27 @@ async function handleAssignBarber(event) {
   }
 }
 
+async function handleCreateBarberProfile(event) {
+  event.preventDefault();
+  const name = $("#newBarberName").value.trim();
+  const specialty = $("#newBarberSpecialty").value.trim() || null;
+  if (name.length < 2) {
+    showToast("El nombre del barbero debe tener al menos 2 caracteres.");
+    return;
+  }
+  try {
+    unwrap(await db.rpc("create_barber_profile", {
+      p_name: name,
+      p_specialty: specialty
+    }));
+    await loadPublicData();
+    await renderDashboard();
+    showToast("Perfil de barbero agregado. Puedes asignarle una cuenta cuando esté listo.");
+  } catch (error) {
+    showError("No se pudo agregar el perfil. Revisa que la actualización SQL esté aplicada.", error);
+  }
+}
+
 async function handleBarberProfileUpdate(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -918,6 +944,7 @@ document.addEventListener("change", (event) => {
 document.addEventListener("submit", (event) => {
   if (event.target.id === "postForm") handlePostSubmit(event);
   if (event.target.id === "assignBarberForm") handleAssignBarber(event);
+  if (event.target.id === "createBarberForm") handleCreateBarberProfile(event);
   if (event.target.matches("[data-edit-barber]")) handleBarberProfileUpdate(event);
 });
 document.addEventListener("keydown", (event) => {

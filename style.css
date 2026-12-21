@@ -322,6 +322,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .owner-summary article strong { margin: 10px 0 5px; font: 700 27px var(--serif); }
 .owner-summary article small { color: #929087; font-size: 9px; }
 .assign-barber-form { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 10px; margin-bottom: 15px; }
+.new-barber-form { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; padding: 14px; background: #f1efe8; }
 .assign-barber-form label { color: #77766f; font-size: 9px; }
 .assign-barber-form input, .assign-barber-form select { display: block; margin-top: 5px; }
 .manager-barber-list { display: grid; gap: 7px; }
@@ -344,7 +345,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 @media (max-width: 680px) {
   .barber-profiles { grid-template-columns: 1fr; margin-top: 28px; }
   .owner-summary { grid-template-columns: 1fr; }
-  .assign-barber-form { grid-template-columns: 1fr; }
+  .assign-barber-form,
+  .new-barber-form { grid-template-columns: 1fr; }
   .post-form-bottom { flex-wrap: wrap; }
   .post-form-bottom .photo-name { min-width: 100px; }
   .manager-barber-row { align-items: flex-start; }
@@ -380,7 +382,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 :root[data-theme="dark"] .owner-appointments,
 :root[data-theme="dark"] .owner-summary article { background: #1c1d19; }
 :root[data-theme="dark"] .reviews-section,
-:root[data-theme="dark"] .schedule-editor { background: #191a17; }
+:root[data-theme="dark"] .schedule-editor,
+:root[data-theme="dark"] .new-barber-form { background: #191a17; }
 :root[data-theme="dark"] .main-nav a,
 :root[data-theme="dark"] .trust-strip span,
 :root[data-theme="dark"] .section-heading > p,
