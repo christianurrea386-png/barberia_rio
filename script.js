@@ -27,6 +27,7 @@ let state = {
   shifts: {}
 };
 let currentUser = null;
+let supabaseProjectUrl = "";
 let authMode = "login";
 let selectedRating = 5;
 let reviewPhotoFile = null;
@@ -424,7 +425,9 @@ async function renderOwnerDashboard() {
         <span>${assigned ? escapeHTML(assigned.email) : "Sin cuenta asignada"} · ${barber.active ? "Activo" : "Inactivo"}</span>
       </div>
       <div class="manager-barber-actions"><button class="button button-dark button-small" type="submit">Guardar cambios</button>
-        ${barber.active ? `<button class="button button-quiet button-small" type="button" data-remove-barber="${escapeHTML(barber.id)}">Retirar</button>` : ""}
+        ${barber.active
+          ? `<button class="button button-quiet button-small" type="button" data-remove-barber="${escapeHTML(barber.id)}">Retirar</button>`
+          : `<button class="button button-danger button-small" type="button" data-delete-barber="${escapeHTML(barber.id)}">Eliminar definitivamente</button>`}
       </div>
     </form>`;
   }).join("");
@@ -806,6 +809,53 @@ async function handleRemoveBarber(barberId) {
   }
 }
 
+function getMediaPath(publicUrl) {
+  try {
+    const url = new URL(publicUrl);
+    const prefix = `/storage/v1/object/public/${MEDIA_BUCKET}/`;
+    if (url.origin !== new URL(supabaseProjectUrl).origin || !url.pathname.startsWith(prefix)) return null;
+    return decodeURIComponent(url.pathname.slice(prefix.length));
+  } catch (error) {
+    console.error("No se pudo interpretar la URL del archivo para eliminarlo.", error);
+    return null;
+  }
+}
+
+async function removeBarberMedia(barberId) {
+  const [posts, reviews] = await Promise.all([
+    db.from("barber_posts").select("media_url").eq("barber_id", barberId),
+    db.from("reviews").select("photo_url").eq("barber_id", barberId).not("photo_url", "is", null)
+  ]);
+  const paths = [...(unwrap(posts) || []).map((post) => getMediaPath(post.media_url)),
+    ...(unwrap(reviews) || []).map((review) => getMediaPath(review.photo_url))]
+    .filter(Boolean);
+  const uniquePaths = [...new Set(paths)];
+  for (let index = 0; index < uniquePaths.length; index += 100) {
+    unwrap(await db.storage.from(MEDIA_BUCKET).remove(uniquePaths.slice(index, index + 100)));
+  }
+}
+
+async function handleDeleteBarber(barberId) {
+  const barber = state.barbers.find((item) => item.id === barberId);
+  if (!barber || barber.active) {
+    showToast("Solo puedes eliminar perfiles que ya estén inactivos.");
+    return;
+  }
+  const confirmed = window.confirm(
+    `Eliminar definitivamente a ${barber.name}? Se borrarán sus reservas, incluidos trabajos realizados e ingresos, además de publicaciones y opiniones. Esta acción no se puede deshacer.`
+  );
+  if (!confirmed) return;
+  try {
+    await removeBarberMedia(barberId);
+    unwrap(await db.rpc("delete_inactive_barber", { p_barber_id: barberId }));
+    await loadPublicData();
+    await renderDashboard();
+    showToast("Perfil inactivo y sus datos asociados eliminados.");
+  } catch (error) {
+    showError("No se pudo eliminar el perfil. Verifica los permisos y la actualización SQL de Supabase.", error);
+  }
+}
+
 function initializeRating() {
   $("#ratingInput").innerHTML = [1, 2, 3, 4, 5].map((rating) =>
     `<button type="button" class="rating-star ${rating <= selectedRating ? "selected" : ""}" data-rating="${rating}" aria-label="${rating} estrellas" aria-checked="${rating === selectedRating}" role="radio">★</button>`).join("");
@@ -867,6 +917,7 @@ async function initializeBackend() {
       fillTimeOptions();
       return;
     }
+    supabaseProjectUrl = config.url;
     db = window.supabase.createClient(config.url, config.anonKey);
     $("#authNotice").textContent = "Crea tu cuenta de cliente. El jefe asigna los perfiles de barbero.";
     await loadPublicData();
@@ -901,6 +952,8 @@ document.addEventListener("click", (event) => {
   if (actionButton) handleAppointmentAction(actionButton).catch((error) => showError("No se pudo actualizar la reserva.", error));
   const removeButton = target.closest("[data-remove-barber]");
   if (removeButton) handleRemoveBarber(removeButton.dataset.removeBarber);
+  const deleteButton = target.closest("[data-delete-barber]");
+  if (deleteButton) handleDeleteBarber(deleteButton.dataset.deleteBarber);
   if (target.closest("#saveSchedule")) saveBarberSchedule();
   if (target.closest("#closeShift")) closeBarberShift();
   if (target.closest("#logoutButton")) handleLogout();

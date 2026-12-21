@@ -42,6 +42,8 @@ button { cursor: pointer; }
 .button-dark:hover { background: #34352e; }
 .button-quiet { border-color: transparent; color: #77756d; background: transparent; }
 .button-quiet:hover { color: #9c4a3e; background: #f5ebe7; }
+.button-danger { border-color: #a64639; color: #a64639; background: transparent; }
+.button-danger:hover { color: #fff; background: #a64639; }
 .button-large { min-height: 52px; padding: 0 23px; }
 .button-block { width: 100%; }
 .button-small { min-height: 34px; padding: 0 12px; font-size: 10px; }
@@ -418,6 +420,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 :root[data-theme="dark"] .button-outline:hover,
 :root[data-theme="dark"] .theme-toggle:hover { border-color: var(--gold); color: var(--gold-light); }
 :root[data-theme="dark"] .button-quiet { color: #c1bfb6; }
+:root[data-theme="dark"] .button-danger { border-color: #d98578; color: #f0aaa0; }
+:root[data-theme="dark"] .button-danger:hover { color: #171815; background: #f0aaa0; }
 :root[data-theme="dark"] .upload-button,
 :root[data-theme="dark"] .manager-barber-row { border-color: #44453e; color: #d0cec5; }
 :root[data-theme="dark"] .profile-avatar,

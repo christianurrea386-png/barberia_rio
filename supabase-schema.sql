@@ -276,6 +276,38 @@ begin
 end;
 $$;
 
+create or replace function public.delete_inactive_barber(p_barber_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  linked_user uuid;
+begin
+  if not public.is_owner() then
+    raise exception 'Solo el jefe puede eliminar perfiles de barbero.';
+  end if;
+  select user_id into linked_user
+  from public.barbers
+  where id = p_barber_id and not active;
+  if not found then
+    raise exception 'El perfil debe estar inactivo antes de eliminarlo.';
+  end if;
+
+  if linked_user is not null then
+    update public.profiles set role = 'client'
+    where id = linked_user and role = 'barber';
+  end if;
+  delete from public.appointments where barber_id = p_barber_id;
+  delete from public.reviews where barber_id = p_barber_id;
+  delete from public.barber_posts where barber_id = p_barber_id;
+  delete from public.barber_shifts where barber_id = p_barber_id;
+  delete from public.schedules where barber_id = p_barber_id;
+  delete from public.barbers where id = p_barber_id;
+end;
+$$;
+
 create or replace function public.set_appointment_values()
 returns trigger
 language plpgsql
@@ -590,7 +622,10 @@ create policy "Clients publish own reviews" on public.reviews
 drop policy if exists "Published work is public" on public.barber_posts;
 create policy "Published work is public" on public.barber_posts
   for select to anon, authenticated
-  using (exists (select 1 from public.barbers b where b.id = barber_id and b.active));
+  using (
+    (select public.is_owner())
+    or exists (select 1 from public.barbers b where b.id = barber_id and b.active)
+  );
 drop policy if exists "Barbers publish own work" on public.barber_posts;
 create policy "Barbers publish own work" on public.barber_posts
   for insert to authenticated
@@ -613,9 +648,11 @@ grant execute on function public.get_available_slots(text, date, integer) to ano
 revoke all on function public.assign_barber(uuid, text, text) from public, anon;
 revoke all on function public.create_barber_profile(text, text) from public, anon;
 revoke all on function public.remove_barber(text) from public, anon;
+revoke all on function public.delete_inactive_barber(text) from public, anon;
 grant execute on function public.assign_barber(uuid, text, text) to authenticated;
 grant execute on function public.create_barber_profile(text, text) to authenticated;
 grant execute on function public.remove_barber(text) to authenticated;
+grant execute on function public.delete_inactive_barber(text) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

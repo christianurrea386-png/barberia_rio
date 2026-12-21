@@ -29,6 +29,7 @@ Sitio de reservas para Barbería Blessed. La app usa Supabase para autenticació
 - **Jefe:** agrega perfiles nuevos escribiendo un nombre y especialidad, los edita, asigna cuentas y consulta ingresos de trabajos completados y reservas por cobrar.
 - **Barbero:** confirma reservas, cambia horas, marca trabajos realizados, actualiza su horario semanal, cierra la jornada del día y publica fotos/videos en su perfil.
 - **Cliente:** crea una cuenta, reserva una hora y consulta o cancela sus reservas.
+- El jefe puede retirar un barbero para conservar su historial o eliminarlo permanentemente cuando está inactivo. La eliminación permanente borra sus reservas, opiniones, publicaciones y los ingresos asociados.
 - El jefe puede cambiar el nombre y la especialidad de cada perfil de barbero.
 - Las publicaciones de barberos aceptan JPG, PNG, WebP, GIF, MP4 y WebM, hasta 50 MB por archivo.
 - El balance muestra ingresos brutos de servicios marcados como realizados; no procesa pagos ni descuenta gastos.
