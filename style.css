@@ -311,9 +311,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 .work-post img, .work-post video { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #111210; }
 .work-post p { margin: 0; padding: 7px; color: #d3d0c7; font-size: 9px; line-height: 1.5; overflow-wrap: anywhere; }
 .work-gallery > .empty-state { grid-column: 1 / -1; margin: 0; padding: 18px; border-color: #515148; color: #aaa99f; }
-.post-form, .owner-management, .owner-appointments { margin-bottom: 27px; padding: 19px; border: 1px solid var(--line); background: #fffefa; }
+.barber-social-links { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 13px; }
+.social-link { padding: 6px 9px; border: 1px solid #55564e; color: inherit; font-size: 10px; text-decoration: none; }
+.social-link:hover { border-color: var(--gold); color: var(--gold); }
+.post-form, .social-links-form, .owner-management, .owner-appointments { margin-bottom: 18px; padding: 19px; border: 1px solid var(--line); background: #fffefa; }
 .post-form h3 { margin: 0 0 5px; font: 700 19px var(--serif); }
 .post-form > div:first-child p, .manager-help { margin: 0 0 14px; color: #85837a; font-size: 10px; line-height: 1.6; }
+.social-links-form h3 { margin: 0 0 5px; font: 700 19px var(--serif); }
+.social-links-form > div:first-child p { margin: 0 0 14px; color: #85837a; font-size: 10px; line-height: 1.6; }
+.social-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.social-fields label { color: #77766f; font-size: 9px; }
+.social-fields input { display: block; width: 100%; margin-top: 5px; }
 .post-form textarea { min-height: 65px; padding: 11px; resize: vertical; }
 .post-form-bottom { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .post-form-bottom .photo-name { flex: 1; }
@@ -347,6 +355,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 @media (max-width: 680px) {
   .barber-profiles { grid-template-columns: 1fr; margin-top: 28px; }
   .owner-summary { grid-template-columns: 1fr; }
+  .social-fields { grid-template-columns: 1fr; }
   .assign-barber-form,
   .new-barber-form { grid-template-columns: 1fr; }
   .post-form-bottom { flex-wrap: wrap; }
@@ -379,6 +388,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 :root[data-theme="dark"] .review-form,
 :root[data-theme="dark"] .profile-card,
 :root[data-theme="dark"] .appointment-card,
+:root[data-theme="dark"] .social-links-form,
 :root[data-theme="dark"] .post-form,
 :root[data-theme="dark"] .owner-management,
 :root[data-theme="dark"] .owner-appointments,
@@ -403,11 +413,13 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); box-shado
 :root[data-theme="dark"] .schedule-editor p,
 :root[data-theme="dark"] .schedule-editor label,
 :root[data-theme="dark"] .barber-edit-fields label,
+:root[data-theme="dark"] .social-fields label,
 :root[data-theme="dark"] .manager-help,
 :root[data-theme="dark"] .manager-barber-row span,
 :root[data-theme="dark"] .owner-summary article span,
 :root[data-theme="dark"] .owner-summary article small,
 :root[data-theme="dark"] .post-form > div:first-child p,
+:root[data-theme="dark"] .social-links-form > div:first-child p,
 :root[data-theme="dark"] .photo-name,
 :root[data-theme="dark"] .empty-state { color: #b7b6ad; }
 :root[data-theme="dark"] input,

@@ -148,6 +148,13 @@ function renderBarbers() {
 function renderBarberProfiles(barbers) {
   $("#barberProfiles").innerHTML = barbers.map((barber) => {
     const posts = state.posts.filter((post) => post.barber_id === barber.id);
+    const socialLinks = [
+      ["Instagram", barber.instagram_url],
+      ["TikTok", barber.tiktok_url],
+      ["Facebook", barber.facebook_url]
+    ].filter(([, url]) => url).map(([label, url]) =>
+      `<a class="social-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
+    ).join("");
     const gallery = posts.length ? posts.map((post) => `
       <article class="work-post">
         ${post.media_type === "video"
@@ -161,6 +168,7 @@ function renderBarberProfiles(barbers) {
         <div><h3>${escapeHTML(barber.name)}</h3><p>${escapeHTML(barber.specialty)}</p></div>
         <button class="button button-outline button-small" data-select-barber="${escapeHTML(barber.id)}">Agendar</button>
       </div>
+      ${socialLinks ? `<nav class="barber-social-links" aria-label="Redes sociales de ${escapeHTML(barber.name)}">${socialLinks}</nav>` : ""}
       <div class="work-gallery">${gallery}</div>
     </article>`;
   }).join("");
@@ -295,22 +303,66 @@ function closeAuth() {
 }
 
 async function uploadMedia(file, path, maxBytes, acceptedPrefix) {
-  if (!file || !file.type.startsWith(acceptedPrefix)) {
+  const contentType = getMediaContentType(file);
+  if (!file || !contentType || !contentType.startsWith(acceptedPrefix)) {
     throw new Error(acceptedPrefix === "image/" ? "Elige un archivo de imagen válido." : "Elige una imagen o video válido.");
   }
   if (file.size > maxBytes) {
     throw new Error(`El archivo supera el límite de ${Math.round(maxBytes / (1024 * 1024))} MB.`);
   }
-  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm"];
-  if (!allowedTypes.includes(file.type)) {
-    throw new Error("Formato no compatible. Usa JPG, PNG, WebP, GIF, MP4 o WebM.");
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+  if (!allowedTypes.includes(contentType)) {
+    throw new Error("Formato no compatible. Usa JPG, PNG, WebP, GIF, MP4, WebM o MOV.");
   }
   const result = await db.storage.from(MEDIA_BUCKET).upload(path, file, {
-    contentType: file.type,
+    contentType,
     upsert: false
   });
   unwrap(result);
   return db.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+function getMediaContentType(file) {
+  if (!file) return "";
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"];
+  if (allowedTypes.includes(file.type)) return file.type;
+  const extension = file.name.includes(".") ? file.name.split(".").pop().toLowerCase() : "";
+  const typesByExtension = {
+    jpg: "image/jpeg",
+    jpeg: "image/jpeg",
+    png: "image/png",
+    webp: "image/webp",
+    gif: "image/gif",
+    mp4: "video/mp4",
+    webm: "video/webm",
+    mov: "video/quicktime"
+  };
+  return typesByExtension[extension] || "";
+}
+
+function normalizeSocialUrl(value, platform) {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  let url;
+  try {
+    url = new URL(candidate);
+  } catch (error) {
+    throw new Error(`El enlace de ${platform} no es válido.`);
+  }
+  const allowedHosts = {
+    instagram: ["instagram.com", "www.instagram.com"],
+    tiktok: ["tiktok.com", "www.tiktok.com"],
+    facebook: ["facebook.com", "www.facebook.com", "m.facebook.com", "fb.com"]
+  };
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    throw new Error(`El enlace de ${platform} debe ser una dirección web.`);
+  }
+  if (!allowedHosts[platform].includes(url.hostname.toLowerCase())) {
+    throw new Error(`Usa un enlace válido de ${platform}.`);
+  }
+  url.protocol = "https:";
+  return url.toString();
 }
 
 function uniqueMediaPath(folder, file) {
@@ -391,10 +443,19 @@ async function renderBarberDashboard(barber) {
       <button class="button button-dark button-small" id="saveSchedule">Guardar horario</button>
       <button class="button ${shift ? "button-quiet" : "button-gold"} button-small" id="closeShift" ${shift ? "disabled" : ""}>${shift ? "Jornada cerrada" : "Cerrar jornada de hoy"}</button>
     </div>
+    <form class="social-links-form" id="barberSocialForm">
+      <div><h3>Tus redes sociales</h3><p>Agrega los enlaces que aparecerán en tu perfil público. Puedes dejar campos vacíos.</p></div>
+      <div class="social-fields">
+        <label for="barberInstagram">Instagram<input id="barberInstagram" name="instagram" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="instagram.com/tuusuario" value="${escapeHTML(barber.instagram_url || "")}"></label>
+        <label for="barberTikTok">TikTok<input id="barberTikTok" name="tiktok" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="tiktok.com/@tuusuario" value="${escapeHTML(barber.tiktok_url || "")}"></label>
+        <label for="barberFacebook">Facebook<input id="barberFacebook" name="facebook" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="facebook.com/tuusuario" value="${escapeHTML(barber.facebook_url || "")}"></label>
+      </div>
+      <button class="button button-dark button-small" type="submit">Guardar enlaces</button>
+    </form>
     <form class="post-form" id="postForm">
-      <div><h3>Comparte tu trabajo</h3><p>Publica fotos o videos para tu perfil. Máximo 50 MB por archivo.</p></div>
+      <div><h3>Comparte tu trabajo</h3><p>Selecciona una o varias fotos o videos cortos para tu perfil. Máximo 50 MB por archivo; se aceptan MP4, WebM y MOV.</p></div>
       <textarea id="postCaption" rows="2" maxlength="400" placeholder="Describe este corte (opcional)"></textarea>
-      <div class="post-form-bottom"><label class="upload-button" for="postMedia">＋ Foto o video<input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" required></label><span class="photo-name" id="postFileName">${posts} publicaciones</span><button class="button button-dark button-small" type="submit">Publicar trabajo</button></div>
+      <div class="post-form-bottom"><label class="upload-button" for="postMedia">＋ Fotos o videos<input id="postMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,.mov" multiple required></label><span class="photo-name" id="postFileName">${posts} publicaciones · máximo 50 MB por archivo</span><button class="button button-dark button-small" type="submit">Publicar trabajo</button></div>
     </form>
     <div class="dashboard-title-row"><h3>Reservas de tus clientes</h3><span class="subtle-count">${appointments.filter((item) => item.status === "pending").length} pendientes</span></div>
     ${appointments.length ? `<div class="appointment-list">${appointments.map((item) => appointmentCard(item, "barber")).join("")}</div>` : `<p class="empty-state">No tienes reservas todavía. Cuando un cliente te elija, aparecerán aquí.</p>`}`;
@@ -632,28 +693,101 @@ async function handleProfilePhoto(input) {
 
 async function handlePostSubmit(event) {
   event.preventDefault();
+  const form = event.currentTarget;
   const barber = state.barbers.find((item) => item.user_id === currentUser.id);
-  const file = $("#postMedia").files[0];
-  if (!barber || !file) {
-    showToast("Elige una foto o video para publicar.");
+  const input = $("#postMedia");
+  const files = Array.from(input.files || []);
+  if (!barber) {
+    showToast("Tu cuenta aún no está vinculada a un perfil activo de barbero. Contacta al jefe.");
+    return;
+  }
+  if (!files.length) {
+    showToast("Elige al menos una foto o video para publicar.");
+    return;
+  }
+  const maxBytes = 50 * 1024 * 1024;
+  for (const file of files) {
+    const contentType = getMediaContentType(file);
+    if (!contentType || !(contentType.startsWith("image/") || contentType.startsWith("video/"))) {
+      showToast(`Formato no compatible: ${file.name}. Usa JPG, PNG, WebP, GIF, MP4, WebM o MOV.`);
+      return;
+    }
+    if (file.size > maxBytes) {
+      showToast(`${file.name} supera el límite de 50 MB.`);
+      return;
+    }
+  }
+  const submitButton = form.querySelector('button[type="submit"]');
+  const originalButtonText = submitButton.textContent;
+  const fileName = $("#postFileName");
+  submitButton.disabled = true;
+  try {
+    const uploaded = [];
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        submitButton.textContent = `Subiendo ${index + 1}/${files.length}...`;
+        fileName.textContent = `Subiendo ${file.name} (${index + 1}/${files.length})`;
+        const path = uniqueMediaPath(barber.id, file);
+        const mediaUrl = await uploadMedia(file, path, maxBytes, getMediaContentType(file).startsWith("image/") ? "image/" : "video/");
+        uploaded.push({
+          path,
+          row: {
+            barber_id: barber.id,
+            media_url: mediaUrl,
+            media_type: getMediaContentType(file).startsWith("video/") ? "video" : "image",
+            caption: $("#postCaption").value.trim()
+          }
+        });
+      }
+      unwrap(await db.from("barber_posts").insert(uploaded.map((item) => item.row)));
+    } catch (error) {
+      const uploadedPaths = uploaded.map((item) => item.path);
+      if (uploadedPaths.length) {
+        try {
+          unwrap(await db.storage.from(MEDIA_BUCKET).remove(uploadedPaths));
+        } catch (cleanupError) {
+          console.error("No se pudieron limpiar los archivos de una publicación fallida.", cleanupError);
+        }
+      }
+      throw error;
+    }
+    $("#postCaption").value = "";
+    input.value = "";
+    await loadPublicData();
+    await renderDashboard();
+    showToast(`${uploaded.length === 1 ? "Trabajo publicado" : `${uploaded.length} trabajos publicados`} en tu perfil.`);
+  } catch (error) {
+    showError("No se pudo publicar el trabajo. Comprueba que Supabase tenga el esquema actualizado y tu perfil esté activo.", error);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalButtonText;
+    if (fileName.isConnected && input.files.length) {
+      fileName.textContent = `${input.files.length} archivos seleccionados · ${Array.from(input.files).map((file) => file.name).join(", ")}`;
+    }
+  }
+}
+
+async function handleBarberSocialSubmit(event) {
+  event.preventDefault();
+  const barber = state.barbers.find((item) => item.user_id === currentUser.id);
+  if (!barber) {
+    showToast("No encontramos tu perfil de barbero vinculado. Contacta al jefe.");
     return;
   }
   try {
-    const path = uniqueMediaPath(barber.id, file);
-    const mediaUrl = await uploadMedia(file, path, 50 * 1024 * 1024, file.type.startsWith("image/") ? "image/" : "video/");
-    unwrap(await db.from("barber_posts").insert({
-      barber_id: barber.id,
-      media_url: mediaUrl,
-      media_type: file.type.startsWith("video/") ? "video" : "image",
-      caption: $("#postCaption").value.trim()
+    const formData = new FormData(event.currentTarget);
+    unwrap(await db.rpc("update_barber_social_links", {
+      p_barber_id: barber.id,
+      p_instagram_url: normalizeSocialUrl(String(formData.get("instagram") || ""), "instagram"),
+      p_tiktok_url: normalizeSocialUrl(String(formData.get("tiktok") || ""), "tiktok"),
+      p_facebook_url: normalizeSocialUrl(String(formData.get("facebook") || ""), "facebook")
     }));
-    $("#postCaption").value = "";
-    $("#postMedia").value = "";
     await loadPublicData();
     await renderDashboard();
-    showToast("Trabajo publicado en tu perfil.");
+    showToast("Enlaces sociales actualizados en tu perfil.");
   } catch (error) {
-    showError("No se pudo publicar el trabajo.", error);
+    showError("No se pudieron guardar los enlaces.", error);
   }
 }
 
@@ -991,11 +1125,15 @@ document.addEventListener("change", (event) => {
     handleProfilePhoto(event.target);
   }
   if (event.target instanceof HTMLInputElement && event.target.id === "postMedia") {
-    $("#postFileName").textContent = event.target.files[0] ? event.target.files[0].name : "Máximo 50 MB";
+    const files = Array.from(event.target.files || []);
+    $("#postFileName").textContent = files.length
+      ? `${files.length} archivos seleccionados · ${files.map((file) => file.name).join(", ")}`
+      : "Máximo 50 MB por archivo";
   }
 });
 document.addEventListener("submit", (event) => {
   if (event.target.id === "postForm") handlePostSubmit(event);
+  if (event.target.id === "barberSocialForm") handleBarberSocialSubmit(event);
   if (event.target.id === "assignBarberForm") handleAssignBarber(event);
   if (event.target.id === "createBarberForm") handleCreateBarberProfile(event);
   if (event.target.matches("[data-edit-barber]")) handleBarberProfileUpdate(event);

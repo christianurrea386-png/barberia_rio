@@ -25,10 +25,17 @@ create table if not exists public.barbers (
   name text not null,
   specialty text not null default '',
   image_url text,
+  instagram_url text,
+  tiktok_url text,
+  facebook_url text,
   user_id uuid unique references public.profiles (id) on delete set null,
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.barbers add column if not exists instagram_url text;
+alter table public.barbers add column if not exists tiktok_url text;
+alter table public.barbers add column if not exists facebook_url text;
 
 create table if not exists public.schedules (
   barber_id text primary key references public.barbers (id),
@@ -193,6 +200,51 @@ security definer
 set search_path = public, pg_temp
 as $$
   select coalesce(public.current_barber_id() = p_barber_id, false)
+$$;
+
+create or replace function public.update_barber_social_links(
+  p_barber_id text,
+  p_instagram_url text,
+  p_tiktok_url text,
+  p_facebook_url text
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  instagram_link text := nullif(trim(p_instagram_url), '');
+  tiktok_link text := nullif(trim(p_tiktok_url), '');
+  facebook_link text := nullif(trim(p_facebook_url), '');
+begin
+  if not public.is_owner() and not public.is_barber_of(p_barber_id) then
+    raise exception 'Solo puedes cambiar los enlaces de tu propio perfil de barbero.';
+  end if;
+  if char_length(coalesce(instagram_link, '')) > 300
+    or char_length(coalesce(tiktok_link, '')) > 300
+    or char_length(coalesce(facebook_link, '')) > 300 then
+    raise exception 'Los enlaces no pueden superar los 300 caracteres.';
+  end if;
+  if instagram_link is not null and instagram_link !~* '^https://(www\.)?instagram\.com(/|$)' then
+    raise exception 'El enlace de Instagram no es válido.';
+  end if;
+  if tiktok_link is not null and tiktok_link !~* '^https://(www\.)?tiktok\.com(/|$)' then
+    raise exception 'El enlace de TikTok no es válido.';
+  end if;
+  if facebook_link is not null and facebook_link !~* '^https://(www\.)?facebook\.com(/|$)|^https://m\.facebook\.com(/|$)|^https://fb\.com(/|$)' then
+    raise exception 'El enlace de Facebook no es válido.';
+  end if;
+
+  update public.barbers
+  set instagram_url = instagram_link,
+      tiktok_url = tiktok_link,
+      facebook_url = facebook_link
+  where id = p_barber_id;
+  if not found then
+    raise exception 'No se encontró el perfil de barbero.';
+  end if;
+end;
 $$;
 
 create or replace function public.assign_barber(p_user_id uuid, p_barber_id text, p_specialty text default null)
@@ -649,10 +701,12 @@ revoke all on function public.assign_barber(uuid, text, text) from public, anon;
 revoke all on function public.create_barber_profile(text, text) from public, anon;
 revoke all on function public.remove_barber(text) from public, anon;
 revoke all on function public.delete_inactive_barber(text) from public, anon;
+revoke all on function public.update_barber_social_links(text, text, text, text) from public, anon;
 grant execute on function public.assign_barber(uuid, text, text) to authenticated;
 grant execute on function public.create_barber_profile(text, text) to authenticated;
 grant execute on function public.remove_barber(text) to authenticated;
 grant execute on function public.delete_inactive_barber(text) to authenticated;
+grant execute on function public.update_barber_social_links(text, text, text, text) to authenticated;
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
@@ -660,7 +714,7 @@ values (
   'barber-media',
   true,
   52428800,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm']
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime']
 )
 on conflict (id) do update
 set public = excluded.public,
