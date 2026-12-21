@@ -99,6 +99,7 @@ h1, h2, h3, p { margin-top: 0; }
 .light-heading h2 { color: white; }
 .light-heading > p { color: #aaa99f; }
 .barber-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 19px; }
+.barber-grid > .barber-empty-state { grid-column: 1 / -1; margin: 0; }
 .barber-card { min-width: 0; }
 .barber-photo { height: 290px; position: relative; background-color: #292a24; background-position: center 35%; background-size: cover; filter: saturate(.72); }
 .barber-number, .barber-rating { position: absolute; top: 14px; padding: 8px 10px; background: rgba(18,19,17,.75); font-size: 9px; }

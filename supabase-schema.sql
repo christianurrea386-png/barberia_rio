@@ -101,12 +101,31 @@ values
   ('diseno', 'Diseño y líneas', 'Detalles y líneas para darle el toque final.', 5000, 15, '〰', 6)
 on conflict (id) do nothing;
 
-insert into public.barbers (id, name, specialty, image_url)
-values
-  ('matias', 'Matías Rojas', 'Fade & cortes modernos', 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80'),
-  ('benja', 'Benjamín Soto', 'Corte clásico & barba', 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80'),
-  ('nico', 'Nicolás Vera', 'Diseño & estilo personal', 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80')
-on conflict (id) do nothing;
+delete from public.schedules s
+using public.barbers b
+where s.barber_id = b.id
+  and (
+    (b.id = 'matias' and b.name = 'Matías Rojas' and b.image_url = 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80')
+    or (b.id = 'benja' and b.name = 'Benjamín Soto' and b.image_url = 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80')
+    or (b.id = 'nico' and b.name = 'Nicolás Vera' and b.image_url = 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80')
+  )
+  and b.user_id is null
+  and not exists (select 1 from public.appointments a where a.barber_id = b.id)
+  and not exists (select 1 from public.reviews r where r.barber_id = b.id)
+  and not exists (select 1 from public.barber_posts p where p.barber_id = b.id)
+  and not exists (select 1 from public.barber_shifts sh where sh.barber_id = b.id);
+
+delete from public.barbers b
+where (
+    (b.id = 'matias' and b.name = 'Matías Rojas' and b.image_url = 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80')
+    or (b.id = 'benja' and b.name = 'Benjamín Soto' and b.image_url = 'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80')
+    or (b.id = 'nico' and b.name = 'Nicolás Vera' and b.image_url = 'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80')
+  )
+  and b.user_id is null
+  and not exists (select 1 from public.appointments a where a.barber_id = b.id)
+  and not exists (select 1 from public.reviews r where r.barber_id = b.id)
+  and not exists (select 1 from public.barber_posts p where p.barber_id = b.id)
+  and not exists (select 1 from public.barber_shifts sh where sh.barber_id = b.id);
 
 insert into public.schedules (barber_id)
 select id from public.barbers

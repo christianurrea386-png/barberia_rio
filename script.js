@@ -7,19 +7,13 @@ const DEFAULT_SERVICES = [
   { id: "diseno", name: "Diseño y líneas", description: "Detalles y líneas para darle el toque final.", price_clp: 5000, duration_minutes: 15, icon: "〰", sort_order: 6 }
 ];
 
-const DEFAULT_BARBERS = [
-  { id: "matias", name: "Matías Rojas", specialty: "Fade & cortes modernos", image_url: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80" },
-  { id: "benja", name: "Benjamín Soto", specialty: "Corte clásico & barba", image_url: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80" },
-  { id: "nico", name: "Nicolás Vera", specialty: "Diseño & estilo personal", image_url: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80" }
-];
-
 const MEDIA_BUCKET = "barber-media";
 let configurationReady = false;
 let db = null;
 
 let state = {
   services: [...DEFAULT_SERVICES],
-  barbers: DEFAULT_BARBERS.map((barber) => ({ ...barber, active: true })),
+  barbers: [],
   appointments: [],
   reviews: [],
   posts: [],
@@ -125,7 +119,7 @@ function renderServices() {
 
 function renderBarbers() {
   const activeBarbers = state.barbers.filter((barber) => barber.active !== false);
-  $("#barberGrid").innerHTML = activeBarbers.map((barber, index) => {
+  const cards = activeBarbers.map((barber, index) => {
     const reviews = state.reviews.filter((review) => review.barber_id === barber.id);
     const rating = reviews.length
       ? (reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviews.length).toFixed(1)
@@ -137,6 +131,7 @@ function renderBarbers() {
       <div class="barber-info"><div><h3>${escapeHTML(barber.name)}</h3><p>${escapeHTML(barber.specialty)}</p></div><button class="round-arrow" aria-label="Reservar con ${escapeHTML(barber.name)}" data-select-barber="${escapeHTML(barber.id)}">↗</button></div>
     </article>`;
   }).join("");
+  $("#barberGrid").innerHTML = cards || `<p class="empty-state barber-empty-state">Aún no hay perfiles de barberos para mostrar.</p>`;
 
   $("#bookingBarber").innerHTML = `<option value="">Elige un barbero</option>` + activeBarbers.map((barber) =>
     `<option value="${escapeHTML(barber.id)}">${escapeHTML(barber.name)}</option>`).join("");

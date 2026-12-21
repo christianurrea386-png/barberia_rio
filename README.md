@@ -5,7 +5,7 @@ Sitio de reservas para Barbería Blessed. La app usa Supabase para autenticació
 ## Conectar Supabase y Vercel
 
 1. Crea un proyecto en [Supabase](https://supabase.com/) y espera a que termine de inicializarse.
-2. En Supabase, abre **SQL Editor**, pega el contenido de `supabase-schema.sql` y ejecútalo. Esto crea las tablas, las políticas de acceso, los perfiles de barbero iniciales y el almacenamiento de fotos/videos. Si ya ejecutaste una versión anterior, puedes ejecutar el archivo actualizado otra vez; no elimina perfiles ni reservas.
+2. En Supabase, abre **SQL Editor**, pega el contenido de `supabase-schema.sql` y ejecútalo. Esto crea las tablas, las políticas de acceso y el almacenamiento de fotos/videos; los perfiles reales se agregan desde el panel del jefe. Si ya ejecutaste una versión anterior, puedes ejecutar el archivo actualizado otra vez: quita únicamente los perfiles de demostración intactos y sin cuenta ni actividad; conserva los perfiles editados, vinculados o con historial.
 3. En Vercel, abre el proyecto y ve a **Settings → Environment Variables**. Agrega estas variables para **Production** y **Preview**:
    - `SUPABASE_URL`: el **Project URL** de Supabase.
    - `SUPABASE_ANON_KEY`: la **publishable key** (o la clave `anon` heredada).
